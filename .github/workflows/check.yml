@@ -10,7 +10,7 @@ jobs:
     steps:
       - run: >-
           apt-get update && apt-get install -y --no-install-recommends
-          ca-certificates git cargo rustc rustfmt build-essential pkg-config
+          ca-certificates curl git cargo rustc rustfmt build-essential pkg-config
           libgtk-4-dev libadwaita-1-dev libssl-dev libbz2-dev libx11-dev
           libegl-dev libgl-dev python3 dbus-daemon
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
