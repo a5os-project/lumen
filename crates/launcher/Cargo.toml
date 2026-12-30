@@ -12,5 +12,5 @@ lumen-ask = { path = "../ask" }
 lumen-search = { path = "../search" }
 lumen-webapps = { path = "../webapps" }
 serde_json = "1"
-a5os-actions = { git = "https://github.com/a5os-project/a5os-apps", rev = "6272c16ebf9d12c9f68ba2a81a41f9088167a2a4" }
-a5os-clients = { git = "https://github.com/a5os-project/a5os-apps", rev = "6272c16ebf9d12c9f68ba2a81a41f9088167a2a4" }
+a5os-actions = { git = "https://github.com/a5os-project/a5os-apps", rev = "e4e91969035f84a117a7e3d5794a0f3be0d90fb0" }
+a5os-clients = { git = "https://github.com/a5os-project/a5os-apps", rev = "e4e91969035f84a117a7e3d5794a0f3be0d90fb0" }
