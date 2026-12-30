@@ -137,7 +137,6 @@ mod tests {
             ("lock", Power::LockScreen),
             ("suspend", Power::Suspend),
             ("sleep", Power::Suspend),
-            ("switch user", Power::SwitchUser),
             ("Reboot", Power::Restart),
             ("restart", Power::Restart),
             ("shut down", Power::ShutDown),
@@ -160,6 +159,8 @@ mod tests {
                     .all(|item| matches!(item.target, Target::Action(Action::Panel(..))))
             );
         }
+        assert!(matches(Page::System, "switch user").is_empty());
+        assert!(matches(Page::Home, "switch user").is_empty());
         for query in ["rest", "down", "shut", "restárt"] {
             let hits = matches(Page::System, query);
             assert_eq!(hits.len(), 1);
@@ -176,6 +177,13 @@ mod tests {
             let mut fields = line.split('\t');
             let query = fields.next().unwrap();
             let expected = fields.next().unwrap();
+            // Older versions of the shared catalog still list the retired Users panel.
+            if expected == "users" {
+                for page in [Page::Home, Page::Setup] {
+                    assert_eq!(matches(page, query)[0].title, "System Settings");
+                }
+                continue;
+            }
             let argument = fields.next().unwrap();
             let section = match fields.next().unwrap() {
                 "Style" => Page::Style,

@@ -41,7 +41,7 @@ const WINDOW_ROW = new GLib.VariantType('(ssssu)');
 const TIMEOUT_MS = 2000;
 // Shell looks for new launchers some seconds after they appear.
 const DISCOVERY_MS = 10000;
-const SESSION_ACTIONS = ['lock-screen', 'logout', 'restart', 'power-off', 'suspend', 'switch-user'];
+const SESSION_ACTIONS = ['lock-screen', 'logout', 'restart', 'power-off', 'suspend'];
 const NAVIGATION = new Map([
     [Clutter.KEY_Up, -1], [Clutter.KEY_Down, 1],
     [Clutter.KEY_Page_Up, -6], [Clutter.KEY_Page_Down, 6],

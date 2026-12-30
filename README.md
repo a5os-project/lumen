@@ -85,10 +85,10 @@ open it with the pointer. The list scrolls on short displays.
 | Files | Search with `/`, browse **Recent** documents or open Home, Downloads, Documents and Pictures. Missing and disabled folders are hidden. |
 | Capture | Take or edit a screenshot, or choose **Search Saved Text** to browse the snippets you saved. |
 | Toggle · Style | Change switches such as Do Not Disturb, or adjust appearance, wallpaper, dock and workspaces. |
-| Setup | Open **Settings**, **Account** or a specific settings panel. |
+| Setup | Open **Settings** or a specific settings panel. |
 | Install · Remove · Update | Browse A5OS Software, check for system, app and firmware updates or open Flatpak history. |
 | About | View system information, System Monitor or Disks. |
-| System | Lock, switch user, suspend, log out, restart or shut down, subject to session policy. |
+| System | Lock, suspend, log out, restart or shut down, subject to session policy. |
 
 Type immediately to search apps, windows and commands together. Try
 `select region`, `do not disturb`, `touchpad` or `notifications`. Type `update`
@@ -193,13 +193,13 @@ search for `?` as before. Ask needs the A5OS desktop. Standalone Lumen does not 
 | `1920px to rem`, `5 mi to km`, `32°F to C` | Copy the conversion | Copy the equation and result |
 | `/invoice` | Open the file in its default app | Show in Files |
 | `@chromium` | Switch to a matching window on any workspace | Request a new window if the app is installed |
-| `bluetooth`, `wifi`, `sound`, `dock`, `privacy`, `vpn`, `printers`, `color`, `users`, `region` | Open the corresponding A5OS Settings section | |
+| `bluetooth`, `wifi`, `sound`, `dock`, `privacy`, `vpn`, `printers`, `color`, `region` | Open the corresponding A5OS Settings section | |
 | `top bar`, `control center` | Open Appearance, which contains Desktop Controls | |
 | `updates` | Open APT updates in A5OS Settings. Installation remains a separate choice. | — |
 | `restart`, `reboot` | Restart immediately by default | |
 | `shut down`, `shutdown`, `power off`, `poweroff` | Shut down immediately by default | |
 | `log out`, `logout`, `sleep`, `suspend` | Review logout or suspend | |
-| `lock`, `switch user` | Lock or switch users when available | |
+| `lock` | Lock the screen | |
 | `>docker ps` | Review a terminal command | |
 | `clip` | Open **Search saved text** | |
 | `clip:`, `clip:meeting` | Save once or copy a selected snippet | Remove the selected snippet |
@@ -212,7 +212,7 @@ GNOME still checks for apps blocking the request and handles authorization.
 The [A5OS session preference](https://github.com/a5os-project/a5os/blob/main/tests/power/README.md#session-preference)
 controls GNOME’s routine prompt. Standalone Lumen keeps your desktop’s setting.
 Without the extension it uses GNOME’s lock and session helpers and omits
-Suspend and Switch User. If GNOME refuses a request, Start stays open.
+Suspend. If GNOME refuses a request, Start stays open.
 
 **Review** for logout, suspend and terminal commands starts on Cancel.
 Page Up and Page Down scroll long commands. To proceed,

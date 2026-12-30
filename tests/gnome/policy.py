@@ -73,7 +73,7 @@ def test(keys, log):
     until(log, 'hidden')
     search('restart')
     assert set(call('SessionActions')) == {
-        'lock-screen', 'logout', 'restart', 'power-off', 'suspend', 'switch-user'}
+        'lock-screen', 'logout', 'restart', 'power-off', 'suspend'}
     # An unrelated bus client has neither launch nor usage privileges.
     assert not call('RequestSessionAction', GLib.Variant('(s)', ('restart',)))
     assert not call('Frequent')
@@ -131,12 +131,12 @@ def test(keys, log):
     submit(keys.ENTER)
     assert ' unfocused' not in log.read()
     lock('disable-user-switching', False)
-    assert 'switch-user' in call('SessionActions')
+    assert 'switch-user' not in call('SessionActions')
     submit(keys.ENTER)
-    until(log, 'unfocused')
-    assert 'POWER request switch-user' in Path(log.name).read_text()
+    assert ' unfocused' not in log.read()
+    assert 'POWER request switch-user' not in Path(log.name).read_text()
     assert not records
-    print('Switch User followed live availability and only the recorded action ran.')
+    print('Changing GNOME policy does not expose a Switch User action.')
 
 
 if __name__ == '__main__':

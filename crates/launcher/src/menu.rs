@@ -164,7 +164,6 @@ fn section(page: Page, icon: &'static str) -> Item {
 fn panel(panel: &'static routes::Panel) -> Item {
     let title = match panel.id {
         "system" => "System Settings",
-        "users" => "Account",
         "updates" => "System Updates",
         "about" => "About A5OS",
         _ => panel.name,
@@ -339,28 +338,24 @@ pub fn items(page: Page) -> Vec<Item> {
             panel(&routes::DOCK),
             panel(&routes::WORKSPACES),
         ],
-        Setup => vec![
-            launch(
+        Setup => {
+            let mut rows = vec![launch(
                 "Settings",
                 "preferences-system-symbolic",
                 &["a5os-settings"],
-            ),
-            panel(&routes::USERS),
-            panel(&routes::NETWORK),
-            panel(&routes::BLUETOOTH),
-            panel(&routes::VPN),
-            panel(&routes::DISPLAY),
-            panel(&routes::HARDWARE),
-            panel(&routes::PRINTERS),
-            panel(&routes::COLOR),
-            panel(&routes::SHORTCUTS),
-            panel(&routes::APPLICATIONS),
-            panel(&routes::AI),
-            panel(&routes::PRIVACY),
-            panel(&routes::REGION),
-            panel(&routes::SYSTEM),
-            panel(&routes::DEVELOPER),
-        ],
+            )];
+            // Follow Settings when panels move. Style, Update and About have
+            // their own sections. Older catalogs can also contain Users.
+            for &entry in routes::ALL {
+                if !matches!(
+                    entry.id,
+                    "appearance" | "dock" | "workspaces" | "updates" | "about" | "users"
+                ) {
+                    rows.push(panel(entry));
+                }
+            }
+            rows
+        }
         Update => vec![
             panel(&routes::UPDATES),
             launch(
@@ -394,7 +389,6 @@ pub fn items(page: Page) -> Vec<Item> {
             power(Power::Restart),
             power(Power::ShutDown),
             power(Power::Suspend),
-            power(Power::SwitchUser),
         ],
     }
 }
