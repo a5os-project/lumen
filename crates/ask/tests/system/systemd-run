@@ -1,0 +1,59 @@
+#!/usr/bin/python3 -I
+"""Record how a unit would start, then run its command in a process group.
+
+Stands in for systemd-run and, under that name, for systemctl. Units are folders
+below $ASK_UNITS. This never talks to systemd.
+"""
+import json
+import os
+from pathlib import Path
+import shutil
+import signal
+import subprocess
+import sys
+import time
+
+units = Path(os.environ['ASK_UNITS'])
+
+
+def stop(name):
+    unit = units / name.removesuffix('.service')
+    try:
+        os.killpg(int((unit / 'group').read_text()), signal.SIGKILL)
+    except (FileNotFoundError, ProcessLookupError):
+        pass
+    # systemd removes the runtime folder with the unit.
+    shutil.rmtree(Path(os.environ['XDG_RUNTIME_DIR']) / unit.name, ignore_errors=True)
+    (unit / 'stopped').touch()
+
+
+def start(args):
+    split = args.index('--')
+    options, command = args[:split], args[split + 1:]
+    values = dict(option.split('=', 1) for option in options if '=' in option)
+    unit = units / values['--unit']
+    unit.mkdir(parents=True)
+    (unit / 'argv').write_text(json.dumps(args))
+    folder = Path(values['--working-directory'])
+    folder.mkdir(mode=0o700, exist_ok=True)
+    env = dict(os.environ)
+    for option in options:
+        if option.startswith('--setenv='):
+            name, value = option.removeprefix('--setenv=').split('=', 1)
+            env[name] = value
+    # The client gets the caller's own pipes, as with --pipe, and outlives this
+    # process if that is killed.
+    client = subprocess.Popen(command, cwd=folder, env=env, start_new_session=True)
+    (unit / 'group').write_text(str(client.pid))
+    os.close(0)
+    os.close(1)
+    return client.wait()
+
+
+if Path(sys.argv[0]).name == 'systemctl':
+    assert sys.argv[1:4] == ['--user', 'stop', '--no-block'], sys.argv
+    # The start may not have been recorded yet.
+    time.sleep(.05)
+    stop(sys.argv[4])
+else:
+    sys.exit(start(sys.argv[1:]))

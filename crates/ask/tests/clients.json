@@ -1,0 +1,114 @@
+{
+  "version": 1,
+  "servers": {
+    "a5os-screen": ["/usr/bin/agent-mcp"],
+    "a5os-actions": ["/usr/bin/agent-actions", "--client", "{id}"]
+  },
+  "clients": [
+    {
+      "id": "claude",
+      "name": "Claude Code",
+      "provider": "Anthropic",
+      "program": "claude",
+      "minimum": "2.1.352",
+      "source": { "npm": "@anthropic-ai/claude-code", "channel": "stable", "scripts": true },
+      "vendor": { "path": "~/.local/share/claude/versions", "update": ["update"] },
+      "launch_env": { "DISABLE_AUTOUPDATER": "1" },
+      "state": { "env": "CLAUDE_CONFIG_DIR", "paths": ["~/.claude", "~/.claude.json"] },
+      "auth": {
+        "login": ["auth", "login"],
+        "logout": ["auth", "logout"],
+        "status": ["auth", "status", "--json"],
+        "signed_in": "/loggedIn"
+      },
+      "mcp": {
+        "get": ["mcp", "get", "{server}"],
+        "format": "claude-text",
+        "add": ["mcp", "add", "--scope", "user", "--transport", "stdio", "{server}", "--", "{command}"],
+        "remove": ["mcp", "remove", "--scope", "user", "{server}"]
+      },
+      "hooks": {
+        "list": ["plugin", "list", "--json"],
+        "add": [
+          ["plugin", "marketplace", "add", "{plugins}"],
+          ["plugin", "install", "--scope", "user", "a5os-state@a5os"]
+        ],
+        "remove": [
+          ["plugin", "uninstall", "a5os-state@a5os"],
+          ["plugin", "marketplace", "remove", "a5os"]
+        ]
+      },
+      "ask": {
+        "input": "stdin",
+        "args": [
+          "--print", "--safe-mode", "--tools", "", "--strict-mcp-config",
+          "--disable-slash-commands", "--no-session-persistence",
+          "--permission-prompts", "none", "--effort", "low",
+          "--system-prompt", "{instructions}", "--verbose",
+          "--output-format", "stream-json", "--json-schema", "{schema}"
+        ],
+        "format": "claude-stream"
+      },
+      "sandbox": {
+        "hosts": ["api.anthropic.com"],
+        "login_hosts": ["claude.ai", "platform.claude.com"],
+        "args": [],
+        "credential": { "kind": "token", "login": ["setup-token"], "env": "CLAUDE_CODE_OAUTH_TOKEN" },
+        "revoke": {
+          "how": "On claude.ai, open Settings → Account and choose Log out of all devices. Anthropic says that this includes tokens like this one. To end only this one, look for it under Settings → Claude Code.",
+          "page": "https://support.claude.com/en/articles/10310342-how-do-i-log-out-of-all-active-sessions"
+        }
+      }
+    },
+    {
+      "id": "codex",
+      "name": "Codex",
+      "provider": "OpenAI",
+      "program": "codex",
+      "minimum": "0.180.0",
+      "source": { "npm": "@openai/codex", "channel": "latest", "scripts": false },
+      "vendor": { "path": "~/.codex/packages/standalone", "update": ["update"] },
+      "state": { "env": "CODEX_HOME", "paths": ["~/.codex"] },
+      "auth": { "login": ["login"], "logout": ["logout"], "status": ["login", "status"] },
+      "mcp": {
+        "get": ["mcp", "get", "{server}", "--json"],
+        "format": "codex-json",
+        "add": ["mcp", "add", "{server}", "--", "{command}"],
+        "remove": ["mcp", "remove", "{server}"]
+      },
+      "hooks": {
+        "list": ["plugin", "list", "--json"],
+        "review": "/hooks",
+        "add": [
+          ["plugin", "marketplace", "add", "{plugins}"],
+          ["plugin", "add", "a5os-state@a5os"]
+        ],
+        "remove": [
+          ["plugin", "remove", "a5os-state@a5os"],
+          ["plugin", "marketplace", "remove", "a5os"]
+        ]
+      },
+      "ask": {
+        "input": "stdin-with-instructions",
+        "args": [
+          "exec", "--ephemeral", "--ignore-user-config", "--ignore-rules",
+          "--skip-git-repo-check", "--sandbox", "danger-full-access", "--web-search", "disabled",
+          "--no-subagents", "--no-read-memories",
+          "--disable", "shell_tool", "--disable", "unified_exec",
+          "--output-schema", "{schema_file}", "--output-last-message", "{output_file}", "-"
+        ],
+        "format": "codex-file"
+      },
+      "sandbox": {
+        "hosts": ["chatgpt.com", "auth.openai.com", "api.openai.com"],
+        "login_hosts": ["auth.openai.com"],
+        "args": ["--sandbox", "danger-full-access", "--ask-for-approval", "on-request"],
+        "credential": { "kind": "file", "path": "auth.json", "login": ["login", "--device-auth"] },
+        "revoke": {
+          "how": "On chatgpt.com, open Settings → Security and login → Active sessions and choose Log out of all devices. The list there leaves out Codex, and OpenAI does not say whether this ends a Codex sign-in.",
+          "page": "https://help.openai.com/en/articles/9243857-how-do-i-log-out-of-all-of-my-devices"
+        }
+      }
+    }
+  ]
+}

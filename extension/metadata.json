@@ -1,0 +1,7 @@
+{
+  "uuid": "lumen@local",
+  "name": "App and Window Search",
+  "description": "Press Super to open Lumen and search apps, windows and actions. On A5OS, the Start button and Super+Space open the same menu.",
+  "shell-version": ["51"],
+  "version": 5
+}

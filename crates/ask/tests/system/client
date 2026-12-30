@@ -1,0 +1,21 @@
+#!/usr/bin/python3 -I
+"""Stands in for Claude Code or Codex as the person installed it. Ask must never
+start it, because it would run with all of the person's access. It records that
+it was started, and what it was given.
+"""
+import json
+from pathlib import Path
+import sys
+
+mock = Path(sys.argv[0]).absolute().parents[3] / 'mock'
+with (mock / 'calls').open('a') as file:
+    print(json.dumps([Path(sys.argv[0]).name, *sys.argv[1:]]), file=file)
+if sys.argv[2:3] == ['status']:
+    # Signed in, which must make no difference.
+    print(json.dumps({'loggedIn': True, 'email': 'someone@example.invalid'}))
+    sys.exit()
+with (mock / 'input').open('a') as file:
+    print(json.dumps(sys.stdin.read()), file=file)
+reply = mock / 'reply'
+if reply.exists():
+    sys.stdout.write(reply.read_text())

@@ -1,0 +1,6 @@
+{
+  "uuid": "lumen-test-observer@local",
+  "name": "Lumen test observer",
+  "description": "Measure the built-in overview only in a disposable GNOME session.",
+  "shell-version": ["51"]
+}

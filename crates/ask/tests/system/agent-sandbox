@@ -1,0 +1,60 @@
+#!/usr/bin/python3 -I
+"""Stands in for agent-sandbox, with the command line of the real helper.
+
+The folder "mock" beside $ASK_UNITS holds what it does. sandbox-ID means signed
+in. sandbox-hangs, sandbox-fails and sandbox-odd break the check of the sign-in.
+reply is what the client prints, hang keeps it running, and broken is what the
+helper says when it cannot start the sandbox. It records its calls and what it
+was given.
+"""
+import json
+import os
+from pathlib import Path
+import stat
+import sys
+import time
+
+# A unit has the environment of the service manager, not of the test.
+units = os.environ.get('ASK_UNITS')
+mock = (Path(units).parent if units else Path(sys.argv[0]).absolute().parents[2]) / 'mock'
+
+
+def note(kind, value):
+    with (mock / kind).open('a') as file:
+        print(json.dumps(value), file=file)
+
+
+note('sandbox', sys.argv[1:])
+match sys.argv[1:]:
+    case ['login', '--status', client]:
+        if (mock / 'sandbox-hangs').exists():
+            time.sleep(60)
+        if (mock / 'sandbox-fails').exists():
+            sys.exit('agent-sandbox: The login keyring is not available.')
+        if (mock / 'sandbox-odd').exists():
+            print('Maybe')
+        else:
+            print('Ready' if (mock / f'sandbox-{client}').exists() else 'Sign in to use')
+    case ['once', client, '--schema', schema, '--instructions', instructions]:
+        for path in [schema, instructions]:
+            assert stat.S_IMODE(os.stat(path).st_mode) == 0o600, path
+        assert json.loads(Path(schema).read_text())['type'] == 'object'
+        note('folder', [os.getcwd(), sorted(os.listdir())])
+        note('instructions', Path(instructions).read_text())
+        note('input', sys.stdin.read())
+        broken = mock / 'broken'
+        if broken.exists():
+            sys.exit(f'agent-sandbox: {broken.read_text()}')
+        reply = mock / 'reply'
+        if reply.exists():
+            sys.stdout.write(reply.read_text())
+            sys.stdout.flush()
+        if (mock / 'hang').exists():
+            # A child that would survive if only the helper itself were stopped.
+            if not os.fork():
+                while True:
+                    (mock / 'alive').write_text(str(time.monotonic()))
+                    time.sleep(.02)
+            time.sleep(120)
+    case _:
+        sys.exit('Unknown command')

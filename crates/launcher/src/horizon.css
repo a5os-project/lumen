@@ -1,0 +1,37 @@
+/* The result highlight is the only tinted surface in the launcher. */
+@media not (prefers-contrast: more) {
+    window.lumen {
+        --ink: #24242e;
+        --muted: #595963;
+        --accent: var(--a5os-day, #a23e0c);
+        --rim: rgba(23,23,31,.10);
+        --base: #f7f7fa;
+        --active: mix(white, var(--a5os-tint, #ff9566), .28);
+        --error: #b32136;
+        color: var(--ink);
+        background: var(--base);
+        border-color: var(--rim);
+    }
+    .lumen .query > image { color: var(--accent); }
+    .lumen entry { caret-color: var(--accent); }
+    .lumen entry selection { background: var(--active); color: var(--ink); }
+    .lumen .query entry placeholder { color: var(--muted); opacity: .88; }
+    .lumen .empty { color: var(--muted); }
+    .lumen .error { color: var(--error); }
+    .lumen gridview child:selected, .lumen listview row:selected {
+        background: var(--active);
+        color: var(--ink);
+    }
+    .lumen listview row:selected .hint { opacity: .86; }
+}
+@media (prefers-color-scheme: dark) and (not (prefers-contrast: more)) {
+    window.lumen {
+        --ink: #f7f7fa;
+        --muted: #bdbdc8;
+        --accent: var(--a5os-tint, #ff9566);
+        --rim: rgba(255,255,255,.12);
+        --base: #17171f;
+        --active: mix(var(--base), var(--accent), .21);
+        --error: #ff9898;
+    }
+}

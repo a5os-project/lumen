@@ -1,0 +1,13 @@
+[package]
+name = "lumen-ask"
+description = "Ask requests, plans and client replies, without GTK"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+a5os-actions = { git = "https://github.com/a5os-project/a5os-apps", rev = "b22bf7f19e95d49950b0e6ae3e60662c79aca1b6" }
+a5os-clients = { git = "https://github.com/a5os-project/a5os-apps", rev = "b22bf7f19e95d49950b0e6ae3e60662c79aca1b6" }
+gio = "0.22"
+glib = "0.22"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

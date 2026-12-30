@@ -1,0 +1,9 @@
+[package]
+name = "a5os-dock"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+a5os-accent = { git = "https://github.com/a5os-project/a5os-ui", rev = "2089d5eff3f1b4a21e6f7798afa551dc6d2a42f1" }
+gtk = { package = "gtk4", version = "0.11", features = ["v4_12"] }
+gio-unix = "0.22"

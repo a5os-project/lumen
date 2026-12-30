@@ -1,0 +1,80 @@
+#!/usr/bin/python3
+"""Configure or restore the current account's A5OS workspace shortcuts."""
+import argparse
+import json
+from pathlib import Path
+from gi.repository import Gio, GLib
+
+BACKUP = Path(GLib.get_user_state_dir()) / 'lumen/workspaces.json'
+WM = 'org.gnome.desktop.wm.keybindings'
+SHELL = 'org.gnome.shell.keybindings'
+DOCK = 'org.gnome.shell.extensions.dash-to-dock'
+COUNT = 5
+
+
+def changes():
+    yield 'org.gnome.desktop.wm.preferences', 'num-workspaces', COUNT
+    yield 'org.gnome.mutter', 'dynamic-workspaces', False
+    for i in range(1, COUNT + 1):
+        binding = f'<Super>{i}'
+        for schema, base in ((SHELL, 'switch-to-application'), (DOCK, 'app-hotkey')):
+            if not Gio.SettingsSchemaSource.get_default().lookup(schema, True):
+                continue
+            key = f'{base}-{i}'
+            old = Gio.Settings.new(schema).get_strv(key)
+            yield schema, key, [item for item in old if item != binding]
+        key = f'switch-to-workspace-{i}'
+        current = Gio.Settings.new(WM).get_strv(key)
+        yield WM, key, list(dict.fromkeys([*current, binding]))
+
+
+def apply():
+    updates = []
+    for schema, key, value in changes():
+        settings = Gio.Settings.new(schema)
+        if settings[key] == value:
+            continue
+        if not settings.is_writable(key):
+            raise SystemExit(f'Cannot write {schema} {key}')
+        before = settings.get_user_value(key)
+        updates.append([schema, key, before.unpack() if before is not None else None, value])
+    if not updates:
+        return
+    BACKUP.parent.mkdir(parents=True, exist_ok=True)
+    records = json.loads(BACKUP.read_text()) if BACKUP.exists() else []
+    # Keep the original value across repeat installations.
+    saved = {(row[0], row[1]): row for row in records}
+    for row in updates:
+        prior = saved.get(tuple(row[:2]))
+        if prior:
+            row[2] = prior[2]
+        saved[tuple(row[:2])] = row
+    BACKUP.write_text(json.dumps(list(saved.values()), indent=2) + '\n')
+    for schema, key, _, after in updates:
+        Gio.Settings.new(schema)[key] = after
+    Gio.Settings.sync()
+    print(f'Configured five workspaces. Previous settings saved in {BACKUP}')
+
+
+def restore():
+    if not BACKUP.exists():
+        return
+    for schema, key, before, after in reversed(json.loads(BACKUP.read_text())):
+        settings = Gio.Settings.new(schema)
+        if settings[key] != after:
+            print(f'Preserving newer preference for {key}')
+        elif before is None:
+            settings.reset(key)
+        else:
+            settings[key] = before
+    Gio.Settings.sync()
+    BACKUP.unlink()
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--restore', action='store_true')
+    if parser.parse_args().restore:
+        restore()
+    else:
+        apply()

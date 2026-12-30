@@ -1,0 +1,93 @@
+#!/usr/bin/python3
+"""Install or remove Lumen for this account, without restarting GNOME Shell."""
+import argparse
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+
+from gi.repository import Gio
+
+APP = 'io.github.lumen.Launcher'
+UUID = 'lumen@local'
+ROOT = Path(__file__).resolve().parents[1]
+DATA = Path(os.getenv('XDG_DATA_HOME') or Path.home() / '.local/share')
+BINARY = Path.home() / '.local/bin/lumen'
+EXT = DATA / 'gnome-shell/extensions' / UUID
+SERVICE = DATA / 'dbus-1/services' / f'{APP}.service'
+DESKTOP = DATA / 'applications' / f'{APP}.desktop'
+ICON = DATA / 'icons/hicolor/scalable/apps' / f'{APP}.svg'
+FILES = {BINARY: ROOT / 'target/release/lumen', ICON: ROOT / 'assets' / ICON.name,
+         **{EXT / name: ROOT / 'extension' / name for name in ('extension.js', 'metadata.json')}}
+
+
+def edit_settings(enable):
+    settings = Gio.Settings.new('org.gnome.shell')
+    for key in ('disabled-extensions', 'enabled-extensions'):
+        before = settings.get_strv(key)
+        after = [item for item in before if item != UUID]
+        if enable and key == 'enabled-extensions':
+            after.append(UUID)
+        if before != after and not settings.set_strv(key, after):
+            raise SystemExit(f'GNOME refused to change {key}')
+    Gio.Settings.sync()
+
+
+def install(enable):
+    if not FILES[BINARY].is_file():
+        raise SystemExit('Build first with cargo build --release --locked')
+    if BINARY.exists() and not EXT.joinpath('metadata.json').exists():
+        raise SystemExit(f'Will not overwrite an existing {BINARY}')
+    if any(c in str(BINARY) for c in '"$%\\`\n'):
+        raise SystemExit('Unsupported character in executable path')
+    for target, source in FILES.items():
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.NamedTemporaryFile(dir=target.parent, delete=False) as tmp:
+            with source.open('rb') as src:
+                shutil.copyfileobj(src, tmp)
+        os.chmod(tmp.name, 0o755 if target == BINARY else 0o644)
+        os.replace(tmp.name, target)
+    DESKTOP.parent.mkdir(parents=True, exist_ok=True)
+    DESKTOP.write_text(f"""[Desktop Entry]
+Type=Application
+Name=App and Window Search
+Comment=Find applications and switch windows with Super
+Exec="{BINARY}"
+Icon={APP}
+Categories=Utility;
+DBusActivatable=true
+""")
+    SERVICE.parent.mkdir(parents=True, exist_ok=True)
+    SERVICE.write_text(f"""[D-BUS Service]
+Name={APP}
+Exec="{BINARY}" --gapplication-service
+""")
+    print(f'Installed {BINARY}')
+    if enable:
+        edit_settings(True)
+        print('Enabled Lumen on Super. A newly installed extension may need a new login.')
+
+
+def remove():
+    if not (EXT / 'metadata.json').exists():
+        raise SystemExit('No Lumen extension installation found')
+    edit_settings(False)
+    if BINARY.exists():
+        subprocess.run([BINARY, 'quit'], check=True)
+    for target in [*FILES, DESKTOP, SERVICE]:
+        target.unlink(missing_ok=True)
+    if not any(EXT.iterdir()):
+        EXT.rmdir()
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--enable', action='store_true', help='also bind bare Super')
+    mode.add_argument('--remove', action='store_true', help='disable and remove Lumen')
+    args = parser.parse_args()
+    if args.remove:
+        remove()
+    else:
+        install(args.enable)

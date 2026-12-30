@@ -1,0 +1,20 @@
+name: Rust checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    container: debian:forky
+    timeout-minutes: 30
+    steps:
+      - run: >-
+          apt-get update && apt-get install -y --no-install-recommends
+          ca-certificates git cargo rustc rustfmt build-essential pkg-config
+          libgtk-4-dev libadwaita-1-dev libssl-dev libbz2-dev libx11-dev
+          libegl-dev libgl-dev python3 dbus-daemon
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: cargo fmt --all --check
+      - run: cargo test --locked --workspace

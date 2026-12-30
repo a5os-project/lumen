@@ -1,0 +1,120 @@
+/* Standalone GTK fallback and shared geometry. */
+window.lumen {
+    background: @theme_bg_color;
+    color: @theme_fg_color;
+    border-radius: 16px;
+    border: 1px solid alpha(currentColor, .18);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .24);
+}
+.lumen .query {
+    padding: 7px 18px;
+}
+.lumen .results {
+    border-top: 1px solid alpha(currentColor, .07);
+}
+.lumen .query > image { color: @theme_selected_bg_color; }
+.lumen .query entry {
+    background: none;
+    border: none;
+    outline: none;
+    box-shadow: none;
+    color: inherit;
+    font-size: 1.16em;
+    font-weight: 400;
+    letter-spacing: -.15px;
+    min-height: 40px;
+    padding: 0;
+}
+.lumen .query entry placeholder { color: alpha(currentColor, .63); }
+.lumen .query entry image { opacity: .63; }
+.lumen .query entry image:hover { opacity: 1; }
+.lumen scrolledwindow, .lumen listview {
+    background: transparent;
+    color: inherit;
+    border: none;
+    box-shadow: none;
+}
+.lumen listview { padding: 9px; }
+.lumen listview row {
+    background: transparent;
+    color: inherit;
+    border-radius: 8px;
+    padding: 0;
+    margin: 0;
+}
+.lumen listview row:hover { background: alpha(currentColor, .065); }
+.lumen listview row:selected {
+    color: @theme_selected_fg_color;
+    background: @theme_selected_bg_color;
+}
+.lumen .result { min-height: 50px; padding: 0 12px; }
+.lumen .name { font-weight: 600; font-size: 1.08em; }
+.lumen .hint {
+    font-weight: 400;
+    font-size: .9em;
+    opacity: .76;
+}
+.lumen .error { padding: 6px 16px 12px; }
+.lumen .empty { font-size: 1.03em; padding: 0 12px; }
+.lumen .shortcuts {
+    font-size: .94em;
+    padding: 9px 14px 11px;
+    border-top: 1px solid alpha(currentColor, .07);
+}
+.lumen .shortcuts .hint { font-size: 1em; }
+.lumen .shortcuts > box + box { margin-left: 10px; }
+.lumen .keycap {
+    font-weight: 600;
+    font-size: .95em;
+    background: alpha(currentColor, .07);
+    border: 1px solid alpha(currentColor, .18);
+    border-radius: 6px;
+    padding: 2px 6px;
+}
+
+.lumen .query > button {
+    min-width: 24px;
+    min-height: 28px;
+    padding: 0 4px;
+    margin: 3px -6px;
+}
+.lumen .menu-item { min-height: 42px; }
+.lumen .menu-item .name { font-size: 1em; }
+.lumen .menu-item .arrow { font-size: 1.4em; font-weight: 400; opacity: .58; }
+.lumen .menu-item .enabled { font-weight: bold; opacity: 1; }
+.lumen .menu-item image { opacity: .86; }
+/* Start keeps apps in the same selection and scroll model as search. */
+.lumen gridview { background: transparent; color: inherit; padding: 4px 10px 6px; }
+.lumen gridview child {
+    border-radius: 12px;
+    background: transparent;
+    color: inherit;
+    padding: 0;
+    margin: 2px;
+}
+.lumen gridview child:hover { background: alpha(currentColor, .065); }
+.lumen gridview child:selected {
+    background: @theme_selected_bg_color;
+    color: @theme_selected_fg_color;
+}
+.lumen gridview .result { min-height: 84px; padding: 15px 6px 4px; }
+.lumen gridview .name { font-size: .94em; font-weight: 500; }
+.lumen .start-section { margin-right: -6px; }
+.lumen .start-section button { padding: 2px 7px; font-size: .91em; }
+.lumen .start-section menubutton > button { border: none; background: transparent; box-shadow: none; }
+.lumen .start-section menubutton > button:hover { background: alpha(currentColor, .065); }
+/* Separate software management and system controls on Start. */
+.lumen listview.start-home row:nth-child(8),
+.lumen listview.start-home row:nth-child(11) { margin-top: 9px; }
+/* A block of one line is lower than the usual scrollbar. */
+.lumen .notes scrollbar slider { min-height: 12px; }
+/* Ask puts text above and below its rows. The bar marks words from elsewhere. */
+.lumen .notes.above { padding: 12px 18px 0; }
+.lumen .notes.below { padding: 0 18px 12px; }
+.lumen .notes label { font-size: .96em; }
+.lumen .notes .source { font-weight: 600; font-size: .9em; }
+.lumen .notes .theirs {
+    padding: 1px 0 1px 10px;
+    border-left: 3px solid alpha(currentColor, .35);
+}
+.lumen .result.dim { opacity: .62; }
