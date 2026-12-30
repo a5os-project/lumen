@@ -11,5 +11,5 @@ glib = { version = "0.22", features = ["v2_76"] }
 lumen-ask = { path = "../ask" }
 lumen-search = { path = "../search" }
 serde_json = "1"
-a5os-actions = { git = "https://github.com/a5os-project/a5os-apps", rev = "2264c38b190d30dd81993702e6321ce8c982098d" }
-a5os-clients = { git = "https://github.com/a5os-project/a5os-apps", rev = "2264c38b190d30dd81993702e6321ce8c982098d" }
+a5os-actions = { git = "https://github.com/a5os-project/a5os-apps", rev = "68a80b3d4d7a442ba98e162273b7d016b024e20a" }
+a5os-clients = { git = "https://github.com/a5os-project/a5os-apps", rev = "68a80b3d4d7a442ba98e162273b7d016b024e20a" }
