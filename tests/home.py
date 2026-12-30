@@ -322,9 +322,11 @@ try:
     for _ in range(4):
         key("ctrl+g")
     key("Escape", "Escape", "Page_Down", "Right")
-    assert rows()[:2] == ["Settings", "Account"], rows()
-    choose("Account")
-    expect("a5os-settings", "users")
+    assert rows()[:2] == ["Settings", "Shortcuts"], rows()
+    capture("setup")
+    assert "Account" not in rows() and "Users" not in rows()
+    choose("Shortcuts")
+    expect("a5os-settings", "shortcuts")
     (home / "Pictures").rmdir()
     show()
     assert capture("restored") == height, "Home changed height after reopening"

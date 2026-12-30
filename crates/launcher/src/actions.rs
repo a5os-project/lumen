@@ -27,7 +27,6 @@ pub enum Power {
     Restart,
     ShutDown,
     Suspend,
-    SwitchUser,
 }
 
 impl Power {
@@ -35,7 +34,6 @@ impl Power {
         match query.to_ascii_lowercase().as_str() {
             "lock" | "lock screen" => Some(Self::LockScreen),
             "suspend" | "sleep" => Some(Self::Suspend),
-            "switch user" => Some(Self::SwitchUser),
             "restart" | "reboot" => Some(Self::Restart),
             "shutdown" | "shut down" | "power off" | "poweroff" => Some(Self::ShutDown),
             "logout" | "log out" => Some(Self::LogOut),
@@ -50,7 +48,6 @@ impl Power {
     pub fn presentation(self) -> (&'static str, &'static str) {
         match self {
             Self::LockScreen => ("system-lock-screen-symbolic", "Lock Screen"),
-            Self::SwitchUser => ("system-switch-user-symbolic", "Switch User"),
             Self::Suspend => ("weather-clear-night-symbolic", "Suspend"),
             Self::LogOut => ("system-log-out-symbolic", "Log Out"),
             Self::Restart => ("system-reboot-symbolic", "Restart"),
@@ -65,7 +62,6 @@ impl Power {
             Self::Restart => "restart",
             Self::ShutDown => "power-off",
             Self::Suspend => "suspend",
-            Self::SwitchUser => "switch-user",
         }
     }
 
@@ -87,7 +83,7 @@ impl Power {
             Self::LogOut => Some(&["gnome-session-quit", "--logout"]),
             Self::Restart => Some(&["gnome-session-quit", "--reboot"]),
             Self::ShutDown => Some(&["gnome-session-quit", "--power-off"]),
-            Self::Suspend | Self::SwitchUser => None,
+            Self::Suspend => None,
         }
     }
 }
