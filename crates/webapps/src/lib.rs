@@ -10,7 +10,7 @@ mod page;
 
 pub use address::Address;
 pub use browser::{Browser, Profile};
-pub use entry::{ADDRESS_KEY, New, WebApp, installed};
+pub use entry::{ADDRESS_KEY, New, WebApp, installed, refresh_icons};
 pub use fetch::{Found, Trouble, look_up};
 pub use known::{KNOWN, Known};
 

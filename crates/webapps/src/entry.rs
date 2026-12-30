@@ -60,6 +60,37 @@ pub fn installed() -> Vec<WebApp> {
     apps
 }
 
+/// Run once in a background worker when the launcher starts. Only replace
+/// Lumen's own icons. The desktop entry and browser profile stay intact.
+pub fn refresh_icons() {
+    let mut rendered = std::collections::HashMap::new();
+    for app in installed() {
+        let generated = icons().join(Path::new(&app.id).with_extension("png"));
+        let entry = folder().join(&app.id);
+        if app.icon != generated || entry.is_symlink() || generated.is_symlink() {
+            continue;
+        }
+        let Ok(address) = Address::parse(&app.url) else {
+            continue;
+        };
+        let Some((_, id)) = icon::bundled(&address.host) else {
+            continue;
+        };
+        let Some(png) = rendered.entry(id).or_insert_with(|| icon::artwork(id)) else {
+            continue;
+        };
+        if fs::read(&generated).as_ref().ok() == Some(png) {
+            continue;
+        }
+        // An app can be removed or edited while its SVG is being decoded.
+        if WebApp::load(&app.id).as_ref() == Some(&app) && write(&generated, png).is_ok() {
+            // Notify desktop entry monitors without rewriting any settings.
+            let _ = fs::File::open(entry)
+                .and_then(|file| file.set_modified(std::time::SystemTime::now()));
+        }
+    }
+}
+
 impl WebApp {
     pub fn load(id: &str) -> Option<Self> {
         id.rsplit_once(".webapp.")?
@@ -90,19 +121,6 @@ impl WebApp {
     pub fn save(&self) -> Result<(), &'static str> {
         let path = folder().join(&self.id);
         let file = read(&path).map_err(|_| "This web app is no longer installed.")?;
-        // Refresh older installs only when the entry still uses our generated PNG.
-        let generated = icons().join(Path::new(&self.id).with_extension("png"));
-        if self.icon == generated
-            && file
-                .string(GROUP, "Icon")
-                .is_ok_and(|value| Path::new(value.as_str()) == generated)
-            && let Ok(address) = Address::parse(&self.url)
-            && let Some((_, id)) = icon::bundled(&address.host)
-            && let Some(png) = icon::artwork(id)
-            && fs::read(&generated).ok().as_ref() != Some(&png)
-        {
-            write(&generated, &png).map_err(|_| NOT_SAVED)?;
-        }
         file.set_string(GROUP, "Name", &self.name);
         choices(&file, self.shortcut.as_deref(), self.workspace);
         write(&path, file.to_data().as_bytes()).map_err(|_| NOT_SAVED)

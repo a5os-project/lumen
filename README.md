@@ -137,8 +137,8 @@ take five seconds to notice a new app or shortcut.
 data. Lumen asks first and refuses while the browser still uses it. A shared profile stays as it is.
 
 Typing contacts nothing. **Look up** uses the A5OS icon pack for supported sites such as X
-when available. To refresh an older installation, confirm its name in **Web App Settings**.
-Otherwise **Look up** asks only that site for its name and icon, plus any host
+when available. When Lumen starts, it also refreshes icons for existing web apps from
+the local pack. Custom icon paths stay as they are. For other sites, **Look up** asks only that site for its name and icon, plus any host
 that the site itself names for them. It sends no cookies. If the site blocks the request or does not
 answer, you can still install it with a letter as its icon. Addresses at home, such as
 `homeassistant.local:8123`, use `http` unless you type `https://`.

@@ -170,6 +170,8 @@ impl Launcher {
         // Start GIO discovery while GTK constructs and maps the search bar.
         let monitor = gio::AppInfoMonitor::get();
         let initial = gio::spawn_blocking(Catalog::load);
+        // Icon refresh runs independently of the first search and catalog reloads.
+        drop(gio::spawn_blocking(lumen_webapps::refresh_icons));
         let home = View::Menu(Page::Home);
         let window = gtk::ApplicationWindow::builder()
             .application(app)

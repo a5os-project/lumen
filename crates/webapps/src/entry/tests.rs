@@ -99,8 +99,26 @@ fn install_change_and_remove() {
     assert_eq!(found.icon, expected);
     assert_eq!(icon::bundled("twitter.com"), icon::bundled("x.com"));
     assert!(icon::bundled("x.com.example.org").is_none());
-    old.save().unwrap();
+    let entry = folder().join(&old.id);
+    let original = fs::read(&entry).unwrap();
+    refresh_icons();
     assert_eq!(fs::read(&old.icon).unwrap(), found.icon);
+    assert_eq!(fs::read(&entry).unwrap(), original);
+    let modified = fs::metadata(&old.icon).unwrap().modified().unwrap();
+    refresh_icons();
+    assert_eq!(
+        fs::metadata(&old.icon).unwrap().modified().unwrap(),
+        modified
+    );
+
+    let custom = root.join("custom.png");
+    fs::write(&custom, b"my own icon").unwrap();
+    let file = read(&entry).unwrap();
+    file.set_string(GROUP, "Icon", custom.to_str().unwrap());
+    write(&entry, file.to_data().as_bytes()).unwrap();
+    refresh_icons();
+    assert_eq!(fs::read(&custom).unwrap(), b"my own icon");
+    assert_eq!(WebApp::load(&old.id).unwrap().icon, custom);
     old.remove().unwrap();
 
     let config = root.join("home/.var/app/org.chromium.Chromium/config");
