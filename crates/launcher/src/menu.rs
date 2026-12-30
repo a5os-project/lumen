@@ -51,6 +51,7 @@ pub enum View {
     Pinned,
     Recent,
     Frequent,
+    WebApps,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -248,6 +249,11 @@ pub fn items(page: Page) -> Vec<Item> {
             ),
             item("Pinned", "view-pin-symbolic", Target::View(View::Pinned)),
             item("Frequent", "starred-symbolic", Target::View(View::Frequent)),
+            item(
+                "Install Web App",
+                "web-browser-symbolic",
+                Target::View(View::WebApps),
+            ),
         ],
         Files => vec![
             Item {
@@ -414,7 +420,7 @@ mod tests {
                 .iter()
                 .map(|item| item.title)
                 .collect::<Vec<_>>(),
-            ["All Apps", "Pinned", "Frequent"]
+            ["All Apps", "Pinned", "Frequent", "Install Web App"]
         );
         assert_eq!(
             items(Page::Files)

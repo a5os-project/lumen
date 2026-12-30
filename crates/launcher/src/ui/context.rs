@@ -10,6 +10,7 @@ enum Choice {
     Secondary,
     Pin(bool),
     Details,
+    WebApp,
 }
 
 impl Launcher {
@@ -18,6 +19,7 @@ impl Launcher {
         let query = input.trim_start();
         let scope = match self.view.get() {
             _ if self.ask.active() => "Ask",
+            _ if self.web.naming() => "Name",
             View::Menu(Page::Home) if query.starts_with('@') => "Search windows",
             View::Menu(Page::Home | Page::Files) if query.starts_with('/') => "Search files",
             View::Menu(Page::Home) if query.starts_with('>') => "Terminal command",
@@ -38,10 +40,13 @@ impl Launcher {
             {
                 description.push_str(&format!(", {}", app.id));
             }
-            if let Row::Ask(line) = row
-                && !line.description().is_empty()
-            {
-                description.push_str(&format!(", {}", line.description()));
+            let detail = match row {
+                Row::Ask(line) => line.description(),
+                Row::Web(line) => line.description(),
+                _ => String::new(),
+            };
+            if !detail.is_empty() {
+                description.push_str(&format!(", {detail}"));
             }
             if let Some((primary, secondary)) = row.shortcuts(self.reviewing.get()) {
                 let active = if self.alternate.get() {
@@ -150,7 +155,9 @@ impl Launcher {
                     Choice::Pin(!pinned),
                 ));
             }
-            if self.catalog.borrow().as_ref().is_some_and(|catalog| {
+            if app.web {
+                options.push(("Web App Settings", "emblem-system-symbolic", Choice::WebApp));
+            } else if self.catalog.borrow().as_ref().is_some_and(|catalog| {
                 catalog
                     .apps
                     .iter()
@@ -278,6 +285,13 @@ impl Launcher {
                     && let Err(message) = favorites::set_pinned(&app.id, pinned)
                 {
                     self.error(message);
+                }
+            }
+            Choice::WebApp => {
+                if let Some((_, app)) = row.application() {
+                    let id = app.id.clone();
+                    self.set_view(View::WebApps);
+                    self.web_edit(&id);
                 }
             }
             Choice::Details => {

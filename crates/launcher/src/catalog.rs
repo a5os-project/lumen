@@ -18,6 +18,8 @@ pub struct App {
     pub duplicate: bool,
     pub description: Option<String>,
     pub icon: Option<glib::Variant>,
+    /// Installed by Lumen, so it can also be changed and removed here.
+    pub web: bool,
     filename: PathBuf,
 }
 
@@ -151,6 +153,7 @@ impl Catalog {
                     name: name.into(),
                     description: app.description().map(String::from),
                     icon: app.icon().and_then(|icon| icon.serialize()),
+                    web: app.has_key(lumen_webapps::ADDRESS_KEY),
                     filename: app.filename().unwrap_or_default(),
                 })
             })

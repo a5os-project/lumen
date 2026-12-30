@@ -48,6 +48,13 @@ export default class TestObserver extends Extension {
                 }, this);
             }
         }, this);
+        // Not on "map", which is missing during a switch of workspaces.
+        global.display.connectObject('window-created', (_display, window) =>
+            window.connectObject('shown', () => {
+                window.disconnectObject(this);
+                const app = Shell.WindowTracker.get_default().get_window_app(window);
+                mark(`app ${app?.get_id()} ${window.get_workspace()?.index() + 1}`);
+            }, 'unmanaging', () => window.disconnectObject(this), this), this);
         this._paint = global.stage.connect('after-paint', () => {
             const entry = Main.extensionManager.lookup('lumen@local')?.stateObj?._entry;
             if (entry?.mapped && entry.get_paint_opacity() > 0)
@@ -191,6 +198,7 @@ export default class TestObserver extends Extension {
         Main.overview.disconnect(this._shown);
         Main.overview.disconnect(this._hidden);
         this._menu?.disconnectObject(this);
+        global.display.disconnectObject(this);
         global.window_manager.disconnectObject(this);
         global.stage.disconnect(this._paint);
     }

@@ -1,15 +1,18 @@
-//! One row of Ask, as data.
+//! One row of Ask or of a web app, as data.
 use crate::files::FileHit;
+use gtk::gdk;
 
 #[derive(Clone, Debug, PartialEq)]
-pub struct Line {
+pub struct Line<C = Choice> {
     pub icon: &'static str,
+    /// A picture of its own instead of the icon.
+    pub image: Option<gdk::Texture>,
     pub title: String,
     pub detail: String,
     pub hint: String,
     /// What Enter does, and what it does after Tab.
     pub enter: Option<(&'static str, Option<&'static str>)>,
-    pub choice: Choice,
+    pub choice: C,
     /// Shows its whole title, because the person approves it.
     pub step: bool,
     /// Will not run.
@@ -40,10 +43,11 @@ pub enum Choice {
     File(FileHit),
 }
 
-impl Line {
-    pub fn new(icon: &'static str, title: impl Into<String>, choice: Choice) -> Self {
+impl<C> Line<C> {
+    pub fn new(icon: &'static str, title: impl Into<String>, choice: C) -> Self {
         Self {
             icon,
+            image: None,
             title: title.into(),
             detail: String::new(),
             hint: String::new(),
@@ -73,7 +77,9 @@ impl Line {
             .collect::<Vec<_>>()
             .join(", ")
     }
+}
 
+impl Line {
     pub fn cancel() -> Self {
         Self::new("go-previous-symbolic", "Cancel", Choice::Cancel)
             .hint("Esc")

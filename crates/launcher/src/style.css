@@ -83,6 +83,8 @@ window.lumen {
 .lumen .menu-item .arrow { font-size: 1.4em; font-weight: 400; opacity: .58; }
 .lumen .menu-item .enabled { font-weight: bold; opacity: 1; }
 .lumen .menu-item image { opacity: .86; }
+/* Takes the space of a small icon, so that all names line up. */
+.lumen .menu-item image.picture { margin: -4px; opacity: 1; }
 /* Start keeps apps in the same selection and scroll model as search. */
 .lumen gridview { background: transparent; color: inherit; padding: 4px 10px 6px; }
 .lumen gridview child {

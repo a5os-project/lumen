@@ -1,0 +1,12 @@
+[package]
+name = "lumen-webapps"
+description = "Web app addresses, icons, profiles and desktop entries, without GTK"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+gdk-pixbuf = "0.22"
+gio = "0.22"
+gio-unix = "0.22"
+glib = { version = "0.22", features = ["v2_76"] }
+serde_json = "1"

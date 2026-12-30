@@ -80,6 +80,7 @@ open it with the pointer. The list scrolls on short displays.
 | Apps → All Apps | Browse alphabetically or jump with **A–Z**. **Ctrl+1** opens this list directly. You can also type a name as soon as you enter Apps. |
 | Apps → Pinned | Open a dock favorite or switch to its most recent window. Missing pins stay saved for when those apps return. |
 | Apps → Frequent | Browse frequently used applications when your privacy settings allow it. |
+| Apps → Install Web App | Turn a site into an app with its own icon and window. The same page [changes and removes](#web-apps) it. |
 | Windows | List open windows and filter by title, app or workspace using `@`. |
 | Files | Search with `/`, browse **Recent** documents or open Home, Downloads, Documents and Pictures. Missing and disabled folders are hidden. |
 | Capture | Take or edit a screenshot, or choose **Search Saved Text** to browse the snippets you saved. |
@@ -112,6 +113,39 @@ closes an open history view. Lumen creates no separate history database.
 **Super+Alt+↑** opens the workspace overview. Disabling either Lumen or the
 A5OS top bar restores the Activities button. The standalone extension leaves
 the top bar and Super+Space alone.
+
+## Web apps
+
+Type `install web app`, press **Enter** and enter an address such as `linear.app` or
+`localhost:3000`. Press **Enter** again to look up the site, then choose **Install**.
+
+![The choices for a new web app](assets/web-app.png)
+
+| Choice | What it does |
+| --- | --- |
+| Name | Comes from the site. Change it before or after you install. |
+| Profile | **Shared** uses the sign-ins and extensions of your browser. **Separate** starts signed out and keeps its own, for a second account for example. This choice is final. |
+| Shortcut | Returns to the open window on any workspace, or opens the app. Include Super, or both Ctrl and Alt. Lumen refuses combinations that are already in use. |
+| Workspace | New windows open there and you follow them. |
+
+An installed web app behaves like any other. Find it in search, pin it to the dock and switch
+to its windows by name. To change or remove it, open its action menu and choose **Web App
+Settings**, or choose it under **Install Web App**. Changes apply at once. The desktop can
+take five seconds to notice a new app or shortcut.
+
+**Removing** an app with a separate profile also deletes that profile with its sign-ins and site
+data. Lumen asks first and refuses while the browser still uses it. A shared profile stays as it is.
+
+Typing contacts nothing. **Look up** asks only that site for its name and icon, plus any host
+that the site itself names for them. It sends no cookies. If the site blocks the request or does not
+answer, you can still install it with a letter as its icon. Addresses at home, such as
+`homeassistant.local:8123`, use `http` unless you type `https://`.
+
+Web apps need Chromium or Google Chrome. Your default browser wins if it is one of them. Each app is
+one desktop entry in `~/.local/share/applications`, which also holds its shortcut and
+workspace, so deleting that file removes them. Two addresses that differ only in their port or query look the same
+to the desktop, so the second one always gets a separate profile. Shortcuts and workspaces need
+the Lumen extension. Names and icons need `curl`.
 
 ## Ask
 
@@ -271,6 +305,8 @@ bash tests/actions.sh
 bash tests/home.sh
 LUMEN_SIZE=360x480 bash tests/home.sh
 LUMEN_SIZE=1024x600 LUMEN_FONT=22 bash tests/home.sh
+bash tests/webapps.sh
+LUMEN_SIZE=360x480 bash tests/webapps.sh
 bash tests/interaction.sh
 bash tests/ask.sh
 bash tests/ask.sh idle
@@ -283,6 +319,8 @@ GNOME_TEST_SETUP=tests/gnome/setup-selector.sh tests/gnome/session.sh /usr/bin/p
 target/release/lumen bench
 GNOME_TEST_SETUP=tests/gnome/setup-selector.sh tests/gnome/session.sh /usr/bin/python3 tests/gnome/selector.py
 GNOME_TEST_SETUP=tests/gnome/setup-windows.sh tests/gnome/session.sh /usr/bin/python3 tests/gnome/windows.py
+GNOME_TEST_SETUP=tests/gnome/setup-webapps.sh tests/gnome/session.sh /usr/bin/python3 tests/gnome/webapps.py
+bash tests/gnome/webapps-chromium.sh
 ```
 
 The private GTK tests need Xvfb, Openbox, xdotool, AT-SPI and ImageMagick. They use a temporary home,

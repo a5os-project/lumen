@@ -145,6 +145,7 @@ impl Launcher {
                 .set_max_content_height(self.home.list_height());
         }
         self.ask_fit();
+        self.web_fit();
     }
 
     fn refresh_list(self: &Rc<Self>) {

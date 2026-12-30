@@ -31,10 +31,16 @@ const WINDOWS_IFACE = `
       <arg type="s" direction="in" name="sender"/>
       <arg type="b" direction="out" name="focused"/>
     </method>
+    <method name="OpenWebApp">
+      <arg type="s" direction="in" name="desktopId"/>
+      <arg type="b" direction="out" name="opened"/>
+    </method>
   </interface>
 </node>`;
 const WINDOW_ROW = new GLib.VariantType('(ssssu)');
 const TIMEOUT_MS = 2000;
+// Shell looks for new launchers some seconds after they appear.
+const DISCOVERY_MS = 10000;
 const SESSION_ACTIONS = ['lock-screen', 'logout', 'restart', 'power-off', 'suspend', 'switch-user'];
 const NAVIGATION = new Map([
     [Clutter.KEY_Up, -1], [Clutter.KEY_Down, 1],
@@ -135,6 +141,148 @@ function toggleParameter(deadline, opening) {
     ]);
 }
 
+// Web apps keep their shortcut and workspace in their own desktop entry, so
+// removing the entry removes both. Only entries of this account count.
+class WebApps {
+    constructor() {
+        this._folder = GLib.build_filenamev([GLib.get_user_data_dir(), 'applications']);
+        this._workspaces = new Map();
+        this._grabs = new Map();
+        this._waiting = new Set();
+        this._system = Shell.AppSystem.get_default();
+        this._system.connectObject('installed-changed', () => this._refresh(), this);
+        global.display.connectObject(
+            'accelerator-activated', (_display, action) => {
+                const id = [...this._grabs.values()].find(grab => grab.action === action)?.id;
+                // Returns to the last window, on any workspace, or opens the app.
+                if (id)
+                    this._system.lookup_app(id)?.activate();
+            },
+            'window-created', (_display, window) => this._watch(window), this);
+        this._refresh();
+    }
+
+    destroy() {
+        this._system.disconnectObject(this);
+        global.display.disconnectObject(this);
+        for (const window of global.display.list_all_windows())
+            window.disconnectObject(this);
+        for (const accelerator of [...this._grabs.keys()])
+            this._release(accelerator);
+        for (const finish of [...this._waiting])
+            finish();
+    }
+
+    _refresh() {
+        this._workspaces.clear();
+        const shortcuts = new Map();
+        for (const info of this._system.get_installed()) {
+            if (!info.has_key('X-Lumen-WebApp') ||
+                GLib.path_get_dirname(info.get_filename() ?? '') !== this._folder)
+                continue;
+            const id = info.get_id();
+            const workspace = Number.parseInt(info.get_string('X-Lumen-Workspace') ?? '');
+            if (workspace > 0)
+                this._workspaces.set(id, workspace - 1);
+            const accelerator = info.get_string('X-Lumen-Shortcut');
+            if (accelerator && !shortcuts.has(accelerator))
+                shortcuts.set(accelerator, id);
+        }
+        for (const [accelerator, {id}] of [...this._grabs]) {
+            if (shortcuts.get(accelerator) !== id)
+                this._release(accelerator);
+        }
+        for (const [accelerator, id] of shortcuts) {
+            if (this._grabs.has(accelerator))
+                continue;
+            // Mutter refuses a combination that already has an owner.
+            const action = global.display.grab_accelerator(accelerator,
+                Meta.KeyBindingFlags.IGNORE_AUTOREPEAT);
+            if (action === Meta.KeyBindingAction.NONE) {
+                console.warn(`Lumen: ${accelerator} for ${id} is already in use`);
+                continue;
+            }
+            Main.wm.allowKeybinding(Meta.external_binding_name_for_action(action),
+                Shell.ActionMode.NORMAL);
+            this._grabs.set(accelerator, {action, id});
+        }
+        for (const finish of [...this._waiting])
+            finish(false);
+    }
+
+    _release(accelerator) {
+        const {action} = this._grabs.get(accelerator);
+        this._grabs.delete(accelerator);
+        global.display.ungrab_accelerator(action);
+        Main.wm.allowKeybinding(Meta.external_binding_name_for_action(action),
+            Shell.ActionMode.NONE);
+    }
+
+    // A Wayland window gets its name after its creation and before its first
+    // frame. Move it in between, so that it never shows on the wrong workspace.
+    _watch(window) {
+        if (!this._workspaces.size)
+            return;
+        const place = () => {
+            if (!window.get_wm_class())
+                return;
+            window.disconnectObject(this);
+            const app = Shell.WindowTracker.get_default().get_window_app(window);
+            const manager = global.workspace_manager;
+            const index = this._workspaces.get(app?.get_id());
+            // A workspace that no longer exists leaves the window here.
+            if (index === undefined || index >= manager.n_workspaces ||
+                window.get_window_type() !== Meta.WindowType.NORMAL ||
+                window.get_transient_for() || window.is_on_all_workspaces())
+                return;
+            const workspace = manager.get_workspace_by_index(index);
+            window.change_workspace(workspace);
+            if (!canOpen())
+                return;
+            // Follow the app. The browser rarely passes on the launch, so
+            // Shell would keep the focus on a window that is already there.
+            // The window manager's "map" is missing during the animation.
+            workspace.activate(global.get_current_time());
+            window.connectObject('shown', () => {
+                window.disconnectObject(this);
+                if (canOpen())
+                    Main.activateWindow(window);
+            }, 'unmanaging', () => window.disconnectObject(this), this);
+        };
+        window.connectObject('notify::wm-class', place,
+            'unmanaging', () => window.disconnectObject(this), this);
+        place();
+    }
+
+    // Resolves once Shell can link the windows of a new app to its launcher.
+    _known(id) {
+        if (this._system.lookup_app(id))
+            return Promise.resolve(true);
+        return new Promise(resolve => {
+            const finish = (last = true) => {
+                const found = Boolean(this._system.lookup_app(id));
+                if (!found && !last)
+                    return;
+                this._waiting.delete(finish);
+                GLib.Source.remove(timer);
+                resolve(found);
+            };
+            const timer = GLib.timeout_add(GLib.PRIORITY_DEFAULT, DISCOVERY_MS, () => {
+                finish();
+                return GLib.SOURCE_CONTINUE;
+            });
+            this._waiting.add(finish);
+        });
+    }
+
+    async open(id) {
+        if (!await this._known(id))
+            return false;
+        this._system.lookup_app(id).activate();
+        return true;
+    }
+}
+
 export default class LumenExtension extends Extension {
     enable() {
         // Mutter emits overlay-key only for a tap. Leave all chord handling
@@ -193,12 +341,16 @@ export default class LumenExtension extends Extension {
                 adjustment.value = ControlsState.HIDDEN;
         }
 
+        this._webApps = new WebApps();
+
         // The first ActivateAction starts Lumen over D-Bus. The Shell entry
         // takes focus immediately and hands off any text when GTK maps.
         this._lifetime = new Gio.Cancellable();
     }
 
     disable() {
+        this._webApps.destroy();
+        this._webApps = null;
         if (this._shortcuts)
             Main.wm.removeKeybinding('a5os-open-lumen');
         this._shortcuts = null;
@@ -253,6 +405,11 @@ export default class LumenExtension extends Extension {
                 .map(app => app.get_id());
         }
         invocation.return_value(new GLib.Variant('(as)', [ids]));
+    }
+
+    async OpenWebAppAsync([id], invocation) {
+        const opened = this._focusedCaller(invocation) && await this._webApps.open(id);
+        invocation.return_value(new GLib.Variant('(b)', [opened]));
     }
 
     SessionActions() {

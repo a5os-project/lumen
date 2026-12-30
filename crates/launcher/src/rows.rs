@@ -6,7 +6,7 @@ use crate::{
     actions::Action,
     catalog::App,
     menu::{Item, Target},
-    ui::ask::Line,
+    ui::{ask::Line, web},
 };
 use gtk::{gdk, gio, glib, pango, prelude::*};
 use lumen_search::{Match, Window, WindowIndex};
@@ -21,6 +21,7 @@ pub enum Row {
     Menu(Item),
     Action(Action),
     Ask(Line),
+    Web(Line<web::Choice>),
     App(usize, Arc<App>),
     Window(Window, Option<(usize, Arc<App>)>),
 }
@@ -44,7 +45,11 @@ impl Row {
     pub fn application(&self) -> Option<(usize, &App)> {
         match self {
             Self::App(i, app) | Self::Window(_, Some((i, app))) => Some((*i, app)),
-            Self::Menu(_) | Self::Action(_) | Self::Ask(_) | Self::Window(_, None) => None,
+            Self::Menu(_)
+            | Self::Action(_)
+            | Self::Ask(_)
+            | Self::Web(_)
+            | Self::Window(_, None) => None,
         }
     }
 
@@ -53,6 +58,7 @@ impl Row {
             Self::Menu(_) => return None,
             Self::Action(action) => action.shortcuts(review),
             Self::Ask(line) => return line.enter,
+            Self::Web(line) => return line.enter,
             Self::App(..) => ("Open", Some("New window")),
             Self::Window(_, app) => ("Switch", app.is_some().then_some("New window")),
         })
@@ -63,6 +69,7 @@ impl Row {
             Self::Menu(item) => item.title,
             Self::Action(action) => action.presentation().1,
             Self::Ask(line) => &line.title,
+            Self::Web(line) => &line.title,
             Self::App(_, app) => &app.name,
             Self::Window(window, _) => window_labels(&window.title, &window.app_name).0,
         }
@@ -73,6 +80,7 @@ impl Row {
             (Self::Menu(a), Self::Menu(b)) => a == b,
             (Self::Action(a), Self::Action(b)) => a == b,
             (Self::Ask(a), Self::Ask(b)) => a == b,
+            (Self::Web(a), Self::Web(b)) => a == b,
             (Self::App(_, a), Self::App(_, b)) => a.id == b.id,
             (Self::Window(a, _), Self::Window(b, _)) => a.id == b.id,
             _ => false,
@@ -124,6 +132,43 @@ fn request_actions(item: &gtk::ListItem, x: f64, y: f64) {
         let args = (item.position(), point.x() as i32, point.y() as i32);
         let _ = row.activate_action("results.actions", Some(&args.to_variant()));
     }
+}
+
+fn bind_line<C>(item: &gtk::ListItem, line: &Line<C>) {
+    let row = item.child().unwrap();
+    let image = row.first_child().and_downcast::<gtk::Image>().unwrap();
+    let labels = image.next_sibling().unwrap();
+    let name = labels.first_child().and_downcast::<gtk::Label>().unwrap();
+    let detail = labels.last_child().and_downcast::<gtk::Label>().unwrap();
+    let badge = row.last_child().and_downcast::<gtk::Label>().unwrap();
+    row.add_css_class("menu-item");
+    if let Some(picture) = &line.image {
+        image.set_pixel_size(28);
+        image.add_css_class("picture");
+        image.set_paintable(Some(picture));
+    } else {
+        image.set_pixel_size(20);
+        image.set_icon_name(Some(line.icon));
+    }
+    name.set_text(&line.title);
+    row.set_tooltip_text(None);
+    detail.set_text(&line.detail);
+    detail.set_visible(!line.detail.is_empty());
+    badge.set_text(&line.hint);
+    badge.set_visible(!line.hint.is_empty());
+    if line.step {
+        name.set_single_line_mode(false);
+        name.set_wrap(true);
+        name.set_wrap_mode(pango::WrapMode::WordChar);
+        name.set_lines(3);
+        name.set_ellipsize(pango::EllipsizeMode::Middle);
+        detail.set_ellipsize(pango::EllipsizeMode::Middle);
+        row.set_tooltip_text(Some(&line.detail));
+    }
+    if line.dim {
+        row.add_css_class("dim");
+    }
+    item.set_accessible_description(&line.description());
 }
 
 pub fn factory(
@@ -373,30 +418,8 @@ pub fn factory(
                     item.set_accessible_description(hint);
                 }
             }
-            Row::Ask(line) => {
-                row.add_css_class("menu-item");
-                image.set_pixel_size(20);
-                image.set_icon_name(Some(line.icon));
-                name.set_text(&line.title);
-                row.set_tooltip_text(None);
-                app_name.set_text(&line.detail);
-                app_name.set_visible(!line.detail.is_empty());
-                badge.set_text(&line.hint);
-                badge.set_visible(!line.hint.is_empty());
-                if line.step {
-                    name.set_single_line_mode(false);
-                    name.set_wrap(true);
-                    name.set_wrap_mode(pango::WrapMode::WordChar);
-                    name.set_lines(3);
-                    name.set_ellipsize(pango::EllipsizeMode::Middle);
-                    app_name.set_ellipsize(pango::EllipsizeMode::Middle);
-                    row.set_tooltip_text(Some(&line.detail));
-                }
-                if line.dim {
-                    row.add_css_class("dim");
-                }
-                item.set_accessible_description(&line.description());
-            }
+            Row::Ask(line) => bind_line(item, line),
+            Row::Web(line) => bind_line(item, line),
             Row::App(_, app) => {
                 name.set_text(&app.name);
                 let mut tooltip = app.name.clone();
@@ -462,10 +485,9 @@ pub fn factory(
             let badge = row.last_child().unwrap();
             badge.remove_css_class("arrow");
             badge.remove_css_class("enabled");
-            row.first_child()
-                .and_downcast::<gtk::Image>()
-                .unwrap()
-                .set_pixel_size(32);
+            let image = row.first_child().and_downcast::<gtk::Image>().unwrap();
+            image.set_pixel_size(32);
+            image.remove_css_class("picture");
         }
     });
     factory

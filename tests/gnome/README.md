@@ -118,3 +118,19 @@ It types a long request and Enter before Start appears and checks that the text 
 and that nothing is sent. It then approves a plan that changes a setting and switches the
 window, and checks that the broker refuses the same plan from another program. The states and
 their appearance are covered by `tests/ask.sh`.
+
+## Web apps
+
+`webapps.py` opens web apps from their desktop entries with a small GTK client that has the
+window name Chromium would use. It checks the first window of an app on an occupied workspace,
+its focus, the shortcut for an open and a closed app, a shortcut that the desktop already uses, a
+new entry that Shell has not noticed yet and the removal of an entry.
+
+`webapps-chromium.sh` installs, opens and removes web apps in the real Chromium Flatpak, with a
+disposable home folder and a site on loopback. Only the browser decides how its windows are
+named, so run this test after an update of Chromium. If it fails on the identity of a window,
+compare `Address::window_class` with the name that the browser uses now. There is no keyring in the
+test session. Chromium waits for one before its first request, so the test turns that off.
+
+Headless GNOME Shell 51 can crash while it is being stopped, with or without Lumen. That
+happens after the checks and does not affect their result.

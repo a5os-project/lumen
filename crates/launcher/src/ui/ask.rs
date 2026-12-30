@@ -2,7 +2,7 @@
 //! with notes above and below. Typing never contacts anything.
 mod desktop;
 mod line;
-mod notes;
+pub(super) mod notes;
 mod review;
 mod setup;
 mod steps;

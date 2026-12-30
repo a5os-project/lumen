@@ -2,6 +2,7 @@ pub mod ask;
 mod context;
 mod home;
 mod session;
+pub mod web;
 
 use std::{
     cell::{Cell, RefCell},
@@ -133,6 +134,7 @@ struct Launcher {
     empty: gtk::Label,
     details: gtk::Label,
     ask: ask::Ask,
+    web: web::Web,
     error: gtk::Label,
     message: gtk::ScrolledWindow,
     popup: RefCell<Option<gtk::Popover>>,
@@ -226,6 +228,8 @@ impl Launcher {
         panel.add_css_class("results");
         let ask = ask::Ask::new();
         panel.append(&ask.head.area);
+        let web = web::Web::new();
+        panel.append(&web.head.area);
         panel.append(&scroller);
         let empty = gtk::Label::new(None);
         empty.add_css_class("empty");
@@ -310,6 +314,7 @@ impl Launcher {
             selection,
             home: controls,
             ask,
+            web,
             error,
             message,
             popup: RefCell::default(),
@@ -474,6 +479,9 @@ impl Launcher {
                 if this.popup.borrow().is_some() {
                     return glib::Propagation::Proceed;
                 }
+                if let Some(result) = this.web_key(controller, key, state) {
+                    return result;
+                }
                 if !(this.request.get().is_some()
                     && matches!(
                         key,
@@ -493,7 +501,7 @@ impl Launcher {
                     key,
                     gdk::Key::Return | gdk::Key::KP_Enter | gdk::Key::ISO_Enter
                 ) && this.ask.enter_down.replace(true)
-                    && this.ask.active()
+                    && (this.ask.active() || this.view.get() == View::WebApps)
                 {
                     return glib::Propagation::Stop;
                 }
@@ -808,6 +816,10 @@ impl Launcher {
         }
         if matches!(view, View::Recent | View::Frequent) {
             self.history(view, query, preserve);
+            return;
+        }
+        if view == View::WebApps {
+            self.web_typed();
             return;
         }
         // Apps still accepts an application name immediately, without
@@ -1214,13 +1226,20 @@ impl Launcher {
 
     fn set_view(self: &Rc<Self>, view: View) {
         self.cancel_submit();
+        self.web_reset();
         let parent = match (self.view.replace(view), view) {
-            (View::Menu(Page::Apps), View::AllApps | View::Pinned | View::Frequent) => Page::Apps,
+            (
+                View::Menu(Page::Apps),
+                View::AllApps | View::Pinned | View::Frequent | View::WebApps,
+            ) => Page::Apps,
             (View::Menu(Page::Files), View::Recent) => Page::Files,
             _ => Page::Home,
         };
         self.parent.set(parent);
         self.start_history(view);
+        if view == View::WebApps {
+            self.web_load();
+        }
         let parent = if parent == Page::Home {
             "Start"
         } else {
@@ -1538,6 +1557,14 @@ impl Launcher {
             }
             return;
         }
+        if let Row::Web(line) = &*row {
+            if intent == Intent::Open && line.enter.is_some() {
+                let choice = line.choice.clone();
+                drop(row);
+                self.web_activate(&choice);
+            }
+            return;
+        }
         let intent = if alternate { Intent::NewWindow } else { intent };
         if intent == Intent::Open
             && let Row::Window(window, _) = &*row
@@ -1767,7 +1794,7 @@ impl Launcher {
 
     fn escape(self: &Rc<Self>) {
         self.cancel_submit();
-        if self.ask_escape() {
+        if self.ask_escape() || self.web_escape() {
         } else if self.reviewing.get() {
             self.search(None);
         } else if self.entry.text_length() != 0 {

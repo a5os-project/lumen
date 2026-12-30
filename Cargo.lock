@@ -475,6 +475,7 @@ dependencies = [
  "gtk4",
  "lumen-ask",
  "lumen-search",
+ "lumen-webapps",
  "serde_json",
 ]
 
@@ -495,6 +496,17 @@ name = "lumen-search"
 version = "0.1.0"
 dependencies = [
  "unicode-normalization",
+]
+
+[[package]]
+name = "lumen-webapps"
+version = "0.1.0"
+dependencies = [
+ "gdk-pixbuf",
+ "gio",
+ "gio-unix",
+ "glib",
+ "serde_json",
 ]
 
 [[package]]

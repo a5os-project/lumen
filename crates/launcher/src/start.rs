@@ -35,6 +35,7 @@ impl View {
             Self::Pinned => "Search pinned apps",
             Self::Recent => "Search recent files",
             Self::Frequent => "Search frequent apps",
+            Self::WebApps => "Enter a web address",
         }
     }
 }
@@ -53,7 +54,12 @@ static ACTIONS: LazyLock<Vec<(Page, String, Item)>> = LazyLock::new(|| {
             {
                 pages.push(child);
             }
-            actions.push((page, lumen_search::normalize(entry.title), entry));
+            let mut words = lumen_search::normalize(entry.title);
+            // The same page also changes and removes them.
+            if entry.target == Target::View(View::WebApps) {
+                words.push_str(" web apps add manage remove uninstall website pwa");
+            }
+            actions.push((page, words, entry));
         }
     }
     actions
@@ -228,6 +234,10 @@ mod tests {
             ("Pinned", View::Pinned),
             ("Frequent", View::Frequent),
             ("Recent", View::Recent),
+            ("install web app", View::WebApps),
+            ("web app", View::WebApps),
+            ("manage web apps", View::WebApps),
+            ("remove web app", View::WebApps),
         ] {
             assert_eq!(matches(Page::Home, query)[0].target, Target::View(view));
         }
