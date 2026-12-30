@@ -13,7 +13,7 @@ dependencies = [
 [[package]]
 name = "a5os-actions"
 version = "0.1.0"
-source = "git+https://github.com/a5os-project/a5os-apps?rev=68a80b3d4d7a442ba98e162273b7d016b024e20a#68a80b3d4d7a442ba98e162273b7d016b024e20a"
+source = "git+https://github.com/a5os-project/a5os-apps?rev=932107a056afce1e13a07e96d232e3313b9f8a84#932107a056afce1e13a07e96d232e3313b9f8a84"
 dependencies = [
  "serde",
  "serde_json",
@@ -22,7 +22,7 @@ dependencies = [
 [[package]]
 name = "a5os-clients"
 version = "0.1.0"
-source = "git+https://github.com/a5os-project/a5os-apps?rev=68a80b3d4d7a442ba98e162273b7d016b024e20a#68a80b3d4d7a442ba98e162273b7d016b024e20a"
+source = "git+https://github.com/a5os-project/a5os-apps?rev=932107a056afce1e13a07e96d232e3313b9f8a84#932107a056afce1e13a07e96d232e3313b9f8a84"
 dependencies = [
  "serde",
  "serde_json",

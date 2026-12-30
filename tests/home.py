@@ -18,7 +18,7 @@ out.mkdir(parents=True, exist_ok=True)
 binary = Path(os.environ["LUMEN_BIN"])
 record = root / "launch"
 desktop = root / "data/applications"
-for command in ("recorder", "a5os-settings", "gnome-software", "gnome-session-quit"):
+for command in ("recorder", "a5os-settings", "a5os-software", "gnome-session-quit"):
     script = root / "bin" / command
     script.write_text("""#!/usr/bin/python3 -I
 from pathlib import Path

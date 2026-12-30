@@ -154,7 +154,7 @@ impl Launcher {
                 catalog
                     .apps
                     .iter()
-                    .any(|app| app.id == "org.gnome.Software.desktop")
+                    .any(|app| app.id == "org.a5os.Software.desktop")
             }) {
                 options.push((
                     "App details in Software",
@@ -308,8 +308,8 @@ impl Launcher {
         self.run_task(
             async move {
                 bus.call_future(
-                    Some("org.gnome.Software"),
-                    "/org/gnome/Software",
+                    Some("org.a5os.Software"),
+                    "/org/a5os/Software",
                     "org.gtk.Actions",
                     "Activate",
                     Some(&args),

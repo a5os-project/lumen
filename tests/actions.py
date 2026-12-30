@@ -20,7 +20,7 @@ record = root / 'argv'
 # Hide host launchers even when a test query matches their names.
 for desktop in Path('/usr/share/applications').glob('*.desktop'):
     (root / 'data/applications' / desktop.name).write_text('[Desktop Entry]\nHidden=true\n')
-for name in ['a5os-settings', 'ghostty', 'gnome-session-quit', 'reader', 'gnome-software',
+for name in ['a5os-settings', 'ghostty', 'gnome-session-quit', 'reader', 'a5os-software',
              'a5snap', 'gnome-firmware', 'gdbus',
              'a5os-monitor', 'a5os-disks']:
     fixture = root / 'bin' / name
@@ -330,10 +330,11 @@ Exec={root}/bin/reader exact
     expect('a5os-settings', 'wallpaper')
     start('update')
     key('Return', 'Down', 'Return')
-    expect('gnome-software', '--mode=updates')
-    for text, args in [('install', ('gnome-software', '--mode=overview')),
-                       ('remove', ('gnome-software', '--mode=installed')),
-                       ('app updates', ('gnome-software', '--mode=updates')),
+    expect('a5os-software', '--mode=updates')
+    for text, args in [('install', ('a5os-software', '--mode=overview')),
+                       ('remove', ('a5os-software', '--mode=installed')),
+                       ('app updates', ('a5os-software', '--mode=updates')),
+                       ('update history', ('a5os-software', '--mode=updated')),
                        ('capture and edit', ('a5snap', 'smart', '--edit')),
                        ('default apps', ('a5os-settings', 'applications'))]:
         start(text)
@@ -430,7 +431,7 @@ Exec={root}/bin/reader exact
     key('Return')
     assert queries[-1] == ['missing'] and not record.exists()
     key('Down', 'Down', 'Return')
-    expect('gnome-software', '--search=zzzzxyz')
+    expect('a5os-software', '--search=zzzzxyz')
     launch('zzzzxyz')
     key('Down', 'Return')
     pump(.3)

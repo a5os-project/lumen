@@ -41,7 +41,7 @@ Exec={root}/bin/record {app_id} New
 """)
 
 
-desktop('org.gnome.Software.desktop', 'Software')
+desktop('org.a5os.Software.desktop', 'Software')
 desktop('alpha.desktop', 'Quartz')
 desktop('beta.desktop', 'Quartz')
 for i in range(1000):
@@ -62,8 +62,8 @@ def show_details(_bus, _name, _path, _interface, _method, args, reply):
     reply.return_value(None)
 
 
-bus.register_object('/org/gnome/Software', software.interfaces[0], show_details)
-Gio.bus_own_name_on_connection(bus, 'org.gnome.Software', Gio.BusNameOwnerFlags.NONE, None, None)
+bus.register_object('/org/a5os/Software', software.interfaces[0], show_details)
+Gio.bus_own_name_on_connection(bus, 'org.a5os.Software', Gio.BusNameOwnerFlags.NONE, None, None)
 
 
 def pump(seconds=.18):

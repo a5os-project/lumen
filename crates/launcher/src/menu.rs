@@ -225,7 +225,7 @@ pub fn items(page: Page) -> Vec<Item> {
                 ..launch(
                     "Install",
                     "list-add-symbolic",
-                    &["gnome-software", "--mode=overview"],
+                    &["a5os-software", "--mode=overview"],
                 )
             },
             Item {
@@ -233,7 +233,7 @@ pub fn items(page: Page) -> Vec<Item> {
                 ..launch(
                     "Remove",
                     "list-remove-symbolic",
-                    &["gnome-software", "--mode=installed"],
+                    &["a5os-software", "--mode=installed"],
                 )
             },
             section(Update, "view-refresh-symbolic"),
@@ -360,7 +360,7 @@ pub fn items(page: Page) -> Vec<Item> {
             launch(
                 "App Updates",
                 "system-software-install-symbolic",
-                &["gnome-software", "--mode=updates"],
+                &["a5os-software", "--mode=updates"],
             ),
             launch(
                 "Firmware",
@@ -370,7 +370,7 @@ pub fn items(page: Page) -> Vec<Item> {
             launch(
                 "Update History",
                 "document-open-recent-symbolic",
-                &["gnome-software", "--mode=updated"],
+                &["a5os-software", "--mode=updated"],
             ),
         ],
         About => vec![
@@ -438,7 +438,7 @@ mod tests {
             .into_iter()
             .chain(items(Page::Update))
             .filter_map(|item| match item.target {
-                Target::Command(Command::Launch(["gnome-software", mode])) => Some(*mode),
+                Target::Command(Command::Launch(["a5os-software", mode])) => Some(*mode),
                 _ => None,
             })
             .collect();

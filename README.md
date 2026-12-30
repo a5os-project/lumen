@@ -85,7 +85,7 @@ open it with the pointer. The list scrolls on short displays.
 | Capture | Take or edit a screenshot, or choose **Search Saved Text** to browse the snippets you saved. |
 | Toggle · Style | Change switches such as Do Not Disturb, or adjust appearance, wallpaper, dock and workspaces. |
 | Setup | Open **Settings**, **Account** or a specific settings panel. |
-| Install · Remove · Update | Browse Software, check for system, app and firmware updates or open update history. |
+| Install · Remove · Update | Browse A5OS Software, check for system, app and firmware updates or open Flatpak history. |
 | About | View system information, System Monitor or Disks. |
 | System | Lock, switch user, suspend, log out, restart or shut down, subject to session policy. |
 
@@ -94,7 +94,7 @@ Type immediately to search apps, windows and commands together. Try
 for the section or `updates` for Settings → Updates. On a miss, select
 **Search in Files** or **Search in Software** to send the query there. Enter
 alone on a miss leaves the search local. **App details in Software** asks
-Software to find an installed app by desktop ID. Software owns removal and
+A5OS Software to find an installed app by desktop ID. Software owns removal and
 asks you to confirm.
 
 Inside a section, type to filter its rows. With an empty search, **→**

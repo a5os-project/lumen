@@ -163,7 +163,7 @@ impl Action {
         let argv: &[&str] = match self {
             Self::Panel(_, route) => &["a5os-settings", route],
             Self::SearchSoftware(query) => {
-                return spawn(&["gnome-software", &format!("--search={query}")]);
+                return spawn(&["a5os-software", &format!("--search={query}")]);
             }
             Self::Terminal(text) => &[
                 "ghostty",
