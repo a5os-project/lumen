@@ -1578,8 +1578,9 @@ impl Launcher {
             self.error("This window has no installed app to launch.");
             return;
         };
-        if self.view.get() == View::Pinned
-            && intent == Intent::Open
+        // App-only lists keep one row per desktop ID. Restore its most recent
+        // window even for single-instance apps that ignore a second launch.
+        if intent == Intent::Open
             && let Some(id) = self
                 .windows
                 .borrow()

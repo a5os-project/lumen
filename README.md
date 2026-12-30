@@ -75,6 +75,10 @@ Start opens as a single list with **Apps** selected. Use **↑** and **↓** to
 choose a row, then **Enter** or **→** to open a submenu. Click a row to
 open it with the pointer. The list scrolls on short displays.
 
+In All Apps, Pinned and Frequent, clicking an app or pressing **Enter** restores
+its most recent window on any workspace. If the app has no open windows,
+Lumen launches it. Use **Shift+Enter** to request a new window.
+
 | Choose | What you can do |
 | --- | --- |
 | Apps → All Apps | Browse alphabetically or jump with **A–Z**. **Ctrl+1** opens this list directly. You can also type a name as soon as you enter Apps. |

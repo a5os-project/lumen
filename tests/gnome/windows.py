@@ -95,6 +95,24 @@ def check_windows(keys, log, binary, app=None):
         app = Gtk.Application(application_id='io.github.lumen.Paperclip')
         app.register(None)
     maple = make_window(app, 'Maple')
+    # All Apps shows application rows even when a window is already open.
+    # A second launch can exit without restoring a minimized single-instance app.
+    maple.minimize()
+    wait_for(lambda: not maple.is_active(), 'Maple did not minimize')
+    search(keys, log, '')
+    until(log, 'menu-full')
+    keys.send(0xffe3, True)  # Control_L
+    keys.tap(ord('1'))
+    keys.send(0xffe3, False)
+    until(log, 'panel')
+    type_ahead(keys, 'paperclip')
+    keys.tap(keys.ENTER)
+    until(log, 'unfocused')
+    ordinary = Path.home() / 'ordinary'
+    wait_for(lambda: maple.is_active() or ordinary.exists(), 'All Apps did not respond')
+    assert maple.is_active() and not ordinary.exists(), 'All Apps relaunched minimized Paperclip'
+    print('All Apps restored the minimized window without a second launch')
+
     move_to(keys, log, '4')
     birch = make_window(app, 'Birch — Chromium')
     move_to(keys, log, '5')
