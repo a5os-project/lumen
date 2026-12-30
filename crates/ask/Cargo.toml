@@ -5,8 +5,8 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-a5os-actions = { git = "https://github.com/a5os-project/a5os-apps", rev = "c350a3130d57d4bb8a72a417c3469d73ca2750d3" }
-a5os-clients = { git = "https://github.com/a5os-project/a5os-apps", rev = "c350a3130d57d4bb8a72a417c3469d73ca2750d3" }
+a5os-actions = { git = "https://github.com/a5os-project/a5os-apps", rev = "2264c38b190d30dd81993702e6321ce8c982098d" }
+a5os-clients = { git = "https://github.com/a5os-project/a5os-apps", rev = "2264c38b190d30dd81993702e6321ce8c982098d" }
 gio = "0.22"
 glib = "0.22"
 serde = { version = "1", features = ["derive"] }
