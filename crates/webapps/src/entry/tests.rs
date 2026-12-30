@@ -70,6 +70,13 @@ fn install_change_and_remove() {
     };
     let system = root.join("system/applications");
     fs::create_dir_all(&system).unwrap();
+    for dir in ["glycin-loaders", "mime"] {
+        symlink(
+            Path::new("/usr/share").join(dir),
+            root.join("system").join(dir),
+        )
+        .unwrap();
+    }
     // The Exec of the browser itself is never used, only its Flatpak ID.
     fs::write(
         system.join("org.chromium.Chromium.desktop"),
@@ -78,6 +85,24 @@ fn install_change_and_remove() {
     .unwrap();
     let browser = Browser::find().unwrap();
     assert_eq!(browser.name, "Chromium");
+    let pack = root.join("system/icons/A5OS/scalable/apps");
+    fs::create_dir_all(&pack).unwrap();
+    let x = new("https://WWW.X.com/home", "My feed", false);
+    let old = x.install(&browser).unwrap();
+    assert!(icon::artwork("p2-x").is_none());
+    let svg = br#"<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><circle cx="32" cy="32" r="30"/></svg>"#;
+    fs::write(pack.join("p2-x.svg"), svg).unwrap();
+    let expected = icon::artwork("p2-x").unwrap();
+    let found = glib::MainContext::new().block_on(crate::look_up(&x.address));
+    assert_eq!(found.name, "X");
+    assert_eq!(found.trouble, None);
+    assert_eq!(found.icon, expected);
+    assert_eq!(icon::bundled("twitter.com"), icon::bundled("x.com"));
+    assert!(icon::bundled("x.com.example.org").is_none());
+    old.save().unwrap();
+    assert_eq!(fs::read(&old.icon).unwrap(), found.icon);
+    old.remove().unwrap();
+
     let config = root.join("home/.var/app/org.chromium.Chromium/config");
 
     // The profile that the person used last, unless its folder is gone.

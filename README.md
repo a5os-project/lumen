@@ -136,7 +136,9 @@ take five seconds to notice a new app or shortcut.
 **Removing** an app with a separate profile also deletes that profile with its sign-ins and site
 data. Lumen asks first and refuses while the browser still uses it. A shared profile stays as it is.
 
-Typing contacts nothing. **Look up** asks only that site for its name and icon, plus any host
+Typing contacts nothing. **Look up** uses the A5OS icon pack for supported sites such as X
+when available. To refresh an older installation, confirm its name in **Web App Settings**.
+Otherwise **Look up** asks only that site for its name and icon, plus any host
 that the site itself names for them. It sends no cookies. If the site blocks the request or does not
 answer, you can still install it with a letter as its icon. Addresses at home, such as
 `homeassistant.local:8123`, use `http` unless you type `https://`.
@@ -145,7 +147,7 @@ Web apps need Chromium or Google Chrome. Your default browser wins if it is one 
 one desktop entry in `~/.local/share/applications`, which also holds its shortcut and
 workspace, so deleting that file removes them. Two addresses that differ only in their port or query look the same
 to the desktop, so the second one always gets a separate profile. Shortcuts and workspaces need
-the Lumen extension. Names and icons need `curl`.
+the Lumen extension. Online lookups need `curl`.
 
 ## Ask
 

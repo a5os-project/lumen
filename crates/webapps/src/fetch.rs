@@ -158,7 +158,20 @@ async fn read_icons(mut icons: Vec<Icon>, address: &Address) -> Option<Vec<u8>> 
 
 pub async fn look_up(address: &Address) -> Found {
     let known = known::find(address);
-    let mut name = known.map(|known| known.name.to_owned());
+    let bundled = icon::bundled(&address.host);
+    if let Some((name, id)) = bundled
+        && let Ok(Some(icon)) = gio::spawn_blocking(move || icon::artwork(id)).await
+    {
+        return Found {
+            name: name.into(),
+            icon,
+            trouble: None,
+        };
+    }
+    let mut name = known
+        .map(|known| known.name)
+        .or_else(|| bundled.map(|(name, _)| name))
+        .map(str::to_owned);
     let mut trouble = None;
     let mut picture = None;
     let work = async {

@@ -6,6 +6,27 @@ const SIDE: i32 = 512;
 /// Smaller ones are a blur in the dock. A letter is easier to recognize.
 const LEAST: i32 = 32;
 
+/// Match the parsed host, never a site-supplied title or an editable app name.
+pub(crate) fn bundled(host: &str) -> Option<(&'static str, &'static str)> {
+    match host.strip_prefix("www.").unwrap_or(host) {
+        "x.com" | "twitter.com" => Some(("X", "p2-x")),
+        "chatgpt.com" => Some(("ChatGPT", "chatgpt")),
+        "claude.ai" => Some(("Claude", "claude-desktop")),
+        "discord.com" => Some(("Discord", "discord")),
+        "open.spotify.com" => Some(("Spotify", "spotify")),
+        "web.telegram.org" => Some(("Telegram", "telegram")),
+        "app.slack.com" => Some(("Slack", "slack")),
+        _ => None,
+    }
+}
+
+pub(crate) fn artwork(id: &str) -> Option<Vec<u8>> {
+    let path = format!("icons/A5OS/scalable/apps/{id}.svg");
+    glib::system_data_dirs()
+        .iter()
+        .find_map(|dir| png(&std::fs::read(dir.join(&path)).ok()?))
+}
+
 /// The gdk-pixbuf in Debian decodes in a sandbox. Call this off the UI thread.
 pub fn png(bytes: &[u8]) -> Option<Vec<u8>> {
     let head = String::from_utf8_lossy(&bytes[..bytes.len().min(1024)]);

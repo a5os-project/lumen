@@ -3,7 +3,7 @@
 use crate::{
     Address, Browser, Profile,
     browser::{delete, running},
-    clean_name,
+    clean_name, icon,
 };
 use glib::{KeyFile, KeyFileFlags};
 use std::{
@@ -90,6 +90,19 @@ impl WebApp {
     pub fn save(&self) -> Result<(), &'static str> {
         let path = folder().join(&self.id);
         let file = read(&path).map_err(|_| "This web app is no longer installed.")?;
+        // Refresh older installs only when the entry still uses our generated PNG.
+        let generated = icons().join(Path::new(&self.id).with_extension("png"));
+        if self.icon == generated
+            && file
+                .string(GROUP, "Icon")
+                .is_ok_and(|value| Path::new(value.as_str()) == generated)
+            && let Ok(address) = Address::parse(&self.url)
+            && let Some((_, id)) = icon::bundled(&address.host)
+            && let Some(png) = icon::artwork(id)
+            && fs::read(&generated).ok().as_ref() != Some(&png)
+        {
+            write(&generated, &png).map_err(|_| NOT_SAVED)?;
+        }
         file.set_string(GROUP, "Name", &self.name);
         choices(&file, self.shortcut.as_deref(), self.workspace);
         write(&path, file.to_data().as_bytes()).map_err(|_| NOT_SAVED)
