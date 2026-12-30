@@ -1,4 +1,14 @@
-# Lumen for A5OS
+<h1 align="center">
+  <img src="https://raw.githubusercontent.com/a5os-project/.github/main/profile/assets/banners/lumen.webp" width="100%" alt="Lumen">
+</h1>
+
+<p align="center">
+  <a href="#start-menu">Start menu</a> ·
+  <a href="#ask">Ask</a> ·
+  <a href="#quick-actions">Quick actions</a> ·
+  <a href="#build-and-try">Build and try</a> ·
+  <a href="#verification">Verification</a>
+</p>
 
 Tap **Super**, click the A5 symbol in the top bar or press **Super+Space**. Each opens
 the same centered [Start menu](#start-menu) with the search field focused.
@@ -290,3 +300,7 @@ order settles after rapid input. The window test uses a GTK fixture titled “Bi
 on another workspace, with no browser profile.
 
 See the [GNOME tests](tests/gnome/README.md) for the comparison with the built-in overview. The virtual session does not exercise physical displays, lock and unlock, or real input methods. The shell bridge relies on GNOME 51's overlay-key and map signals. Only enable one extension that takes over Super at a time.
+
+---
+
+Part of [A5OS](https://github.com/a5os-project/a5os), a keyboard-first GNOME desktop on Debian 14. [Report a bug](https://github.com/a5os-project/a5os/issues/new/choose) or read [how to contribute](https://github.com/a5os-project/.github/blob/main/CONTRIBUTING.md).
