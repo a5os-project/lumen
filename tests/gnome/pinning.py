@@ -386,6 +386,8 @@ def check_previews(keys, app, first, settings):
 
     def click(prefix):
         wait_for(lambda: find(prefix), f'Missing preview or action: {prefix}')
+        if prefix == 'Previous windows':
+            time.sleep(.5)  # The list is empty for some milliseconds while it is drawn again.
         center(find(prefix))
         time.sleep(.3)  # Crossing the gap should cancel dismissal.
         assert find(prefix), f'Preview disappeared before click: {prefix}'
